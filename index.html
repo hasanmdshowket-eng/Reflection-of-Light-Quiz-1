@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Physics: Ray Optics Exam</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Times New Roman"', 'Times', 'serif'],
+                        sans: ['"Times New Roman"', 'serif'],
+                    },
+                    colors: {
+                        midnight: {
+                            800: '#0f172a',
+                            900: '#020617',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        },
+                        neon: {
+                            blue: '#3b82f6',
+                            green: '#22c55e',
+                            red: '#ef4444',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: "Times New Roman", Times, serif; background-color: #020617; color: #f8fafc; }
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .glow-text { text-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #ca8a04; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- Icons ---
+        const IconAtom = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="1"></circle><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5z"></path><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5z"></path></svg>;
+        const IconClock = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+        const IconCheck = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="20 6 9 17 4 12"></polyline></svg>;
+        const IconDownload = (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>;
+
+        // --- Visual Components (SVG Diagrams) ---
+        
+        const ConcaveMirrorBase = ({ children, title }) => (
+            <div className="bg-white p-4 rounded-lg shadow-lg mb-4 text-center">
+                <div className="text-gray-900 font-bold mb-2 uppercase tracking-widest text-xs">{title}</div>
+                <svg viewBox="0 0 300 150" className="w-full h-40 bg-gray-50 border border-gray-200 rounded">
+                    {/* Principal Axis */}
+                    <line x1="0" y1="75" x2="300" y2="75" stroke="#94a3b8" strokeDasharray="4" />
+                    {/* Mirror */}
+                    <path d="M 250,10 Q 220,75 250,140" stroke="#0f172a" strokeWidth="4" fill="none" />
+                    {/* Center & Focus Labels */}
+                    <circle cx="130" cy="75" r="2" fill="black" />
+                    <text x="125" y="90" fontSize="10" fill="black">C</text>
+                    <circle cx="190" cy="75" r="2" fill="black" />
+                    <text x="185" y="90" fontSize="10" fill="black">F</text>
+                    <text x="255" y="80" fontSize="10" fill="black">P</text>
+                    {children}
+                </svg>
+            </div>
+        );
+
+        const DiagramParallel = () => (
+            <ConcaveMirrorBase title="Incident Ray Parallel to Axis">
+                {/* Incident */}
+                <line x1="0" y1="45" x2="242" y2="45" stroke="#ef4444" strokeWidth="2" markerEnd="url(#arrow)" />
+                {/* Reflected through Focus */}
+                <line x1="242" y1="45" x2="0" y2="185" stroke="#22c55e" strokeWidth="2" strokeDasharray="2" /> 
+                {/* Actual Reflection Segment */}
+                <line x1="242" y1="45" x2="140" y2="105" stroke="#22c55e" strokeWidth="2" />
+            </ConcaveMirrorBase>
+        );
+
+        const DiagramFocus = () => (
+            <ConcaveMirrorBase title="Incident Ray Passing Through Focus">
+                {/* Incident through F */}
+                <line x1="0" y1="20" x2="242" y2="90" stroke="#ef4444" strokeWidth="2" />
+                {/* Reflected Parallel */}
+                <line x1="242" y1="90" x2="0" y2="90" stroke="#22c55e" strokeWidth="2" />
+            </ConcaveMirrorBase>
+        );
+
+        const DiagramCenter = () => (
+            <ConcaveMirrorBase title="Incident Ray Passing Through Center">
+                {/* Incident through C */}
+                <line x1="0" y1="75" x2="235" y2="75" stroke="#ef4444" strokeWidth="2" />
+                {/* Reflected Back */}
+                <line x1="235" y1="75" x2="0" y2="75" stroke="#22c55e" strokeWidth="2" strokeDasharray="4" />
+                <circle cx="230" cy="65" r="0" fill="none"><animate attributeName="r" from="0" to="10" dur="1s" repeatCount="indefinite" stroke="red"/></circle>
+            </ConcaveMirrorBase>
+        );
+
+        const ComparisonTable = () => (
+            <div className="overflow-x-auto bg-white rounded-lg shadow-lg mb-4 text-gray-900">
+                <table className="w-full text-sm text-left">
+                    <thead className="bg-gray-100 uppercase text-xs font-bold">
+                        <tr>
+                            <th className="px-4 py-2">Feature</th>
+                            <th className="px-4 py-2">Concave Mirror (Far Object)</th>
+                            <th className="px-4 py-2">Convex Mirror (Far Object)</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                        <tr>
+                            <td className="px-4 py-2 font-bold">Image Position</td>
+                            <td className="px-4 py-2">At Focus (In front)</td>
+                            <td className="px-4 py-2">At Focus (Behind)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-bold">Nature</td>
+                            <td className="px-4 py-2 text-blue-600 font-bold">Real</td>
+                            <td className="px-4 py-2 text-red-600 font-bold">Virtual</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-bold">Size</td>
+                            <td className="px-4 py-2">Highly Reduced (Point)</td>
+                            <td className="px-4 py-2">Highly Reduced (Point)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        );
+
+        // --- Question Data ---
+
+        const questions = [
+            {
+                id: 1,
+                text: "What happens to a ray of light that travels parallel to the principal axis and strikes a concave mirror?",
+                timeLimit: 3 * 60,
+                type: 'mcq',
+                options: [
+                    "It reflects back along the same path.",
+                    "It passes through the center of curvature.",
+                    "It reflects and passes through the focus.",
+                    "It becomes parallel to the principal axis."
+                ],
+                correctAnswer: "It reflects and passes through the focus.",
+                visual: <DiagramParallel />,
+                feedback: "Rule 1: Rays parallel to the axis always reflect through the Focus (F)."
+            },
+            {
+                id: 2,
+                text: "How does a ray of light behave after passing through the focus of a concave mirror and reflecting off the mirror?",
+                timeLimit: 3 * 60,
+                type: 'mcq',
+                options: [
+                    "It travels parallel to the principal axis.",
+                    "It reflects back through the center of curvature.",
+                    "It passes through the pole.",
+                    "It stops at the mirror surface."
+                ],
+                correctAnswer: "It travels parallel to the principal axis.",
+                visual: <DiagramFocus />,
+                feedback: "Rule 2: This is the inverse of Rule 1. Incident through F becomes Parallel."
+            },
+            {
+                id: 3,
+                text: "Describe the path of a ray of light that passes through the center of curvature of a concave mirror and then reflects.",
+                timeLimit: 3 * 60,
+                type: 'mcq',
+                options: [
+                    "It reflects at a 90 degree angle.",
+                    "It reflects back along the same path.",
+                    "It becomes parallel to the principal axis.",
+                    "It passes through the focus."
+                ],
+                correctAnswer: "It reflects back along the same path.",
+                visual: <DiagramCenter />,
+                feedback: "Rule 3: Rays through C hit the mirror normally (90°) and reflect back on themselves."
+            },
+            {
+                id: 4,
+                text: "Compare how images are formed by concave and convex mirrors when an object is placed far from each mirror (at infinity). Which statement is TRUE?",
+                timeLimit: 5 * 60,
+                type: 'mcq',
+                options: [
+                    "Concave: Real & Inverted. Convex: Real & Erect.",
+                    "Concave: Virtual & Erect. Convex: Virtual & Erect.",
+                    "Concave: Real & Inverted. Convex: Virtual & Erect.",
+                    "Concave: Virtual & Inverted. Convex: Real & Inverted."
+                ],
+                correctAnswer: "Concave: Real & Inverted. Convex: Virtual & Erect.",
+                visual: <ComparisonTable />,
+                feedback: "Concave mirrors form Real images in front. Convex mirrors always form Virtual images behind."
+            },
+            {
+                id: 5,
+                text: "To produce an image that is the SAME SIZE as the object using a concave mirror, where must the object be placed?",
+                timeLimit: 6 * 60,
+                type: 'mcq',
+                options: [
+                    "At the Focus (F)",
+                    "Between the Focus (F) and Pole (P)",
+                    "At the Center of Curvature (C)",
+                    "Beyond the Center of Curvature (C)"
+                ],
+                correctAnswer: "At the Center of Curvature (C)",
+                visual: <ConcaveMirrorBase title="Object Position for Equal Size"><rect x="125" y="45" width="10" height="30" fill="#ef4444" opacity="0.5" /><text x="110" y="40" fontSize="10" fill="white">Object at C</text></ConcaveMirrorBase>,
+                feedback: "At C, the image is formed at C, is Real, Inverted, and the same size."
+            }
+        ];
+
+        function ExamPortal() {
+            const [stage, setStage] = useState('login');
+            const [student, setStudent] = useState({ name: '', number: '' });
+            const [answers, setAnswers] = useState({});
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            
+            // Timers
+            const [globalTime, setGlobalTime] = useState(20 * 60);
+            const [questionTime, setQuestionTime] = useState(questions[0].timeLimit);
+            const [isActive, setIsActive] = useState(false);
+            
+            const globalTimerRef = useRef(null);
+            const qTimerRef = useRef(null);
+
+            // Handlers
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (student.name && student.number) setStage('exam');
+            };
+
+            const startExam = () => {
+                setIsActive(true);
+            };
+
+            const handleAnswer = (val) => {
+                setAnswers(prev => ({ ...prev, [questions[currentQIndex].id]: val }));
+            };
+
+            const handleNext = () => {
+                if (currentQIndex < questions.length - 1) {
+                    const nextIdx = currentQIndex + 1;
+                    setCurrentQIndex(nextIdx);
+                    setQuestionTime(questions[nextIdx].timeLimit);
+                } else {
+                    finishExam();
+                }
+            };
+
+            const finishExam = () => {
+                setIsActive(false);
+                setStage('report');
+                clearInterval(globalTimerRef.current);
+                clearInterval(qTimerRef.current);
+            };
+
+            // Timer Logic
+            useEffect(() => {
+                if (isActive && globalTime > 0) {
+                    globalTimerRef.current = setInterval(() => {
+                        setGlobalTime(t => {
+                            if (t <= 1) {
+                                finishExam();
+                                return 0;
+                            }
+                            return t - 1;
+                        });
+                    }, 1000);
+                }
+                return () => clearInterval(globalTimerRef.current);
+            }, [isActive]);
+
+            useEffect(() => {
+                if (isActive && questionTime > 0) {
+                    qTimerRef.current = setInterval(() => {
+                        setQuestionTime(t => {
+                            if (t <= 1) {
+                                // Auto advance
+                                setTimeout(() => handleNext(), 100);
+                                return 0;
+                            }
+                            return t - 1;
+                        });
+                    }, 1000);
+                }
+                return () => clearInterval(qTimerRef.current);
+            }, [isActive, questionTime, currentQIndex]);
+
+            // Start logic on exam stage mount
+            useEffect(() => {
+                if (stage === 'exam') startExam();
+            }, [stage]);
+
+            const formatTime = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+
+            // Report Generation
+            const calculateResults = () => {
+                let score = 0;
+                const details = questions.map(q => {
+                    const isCorrect = answers[q.id] === q.correctAnswer;
+                    if (isCorrect) score++;
+                    return { ...q, isCorrect, studentAnswer: answers[q.id] };
+                });
+                return { score, details };
+            };
+
+            const downloadDoc = (results) => {
+                const content = `
+                    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head><meta charset='utf-8'><title>Physics Grade Report</title></head>
+                    <body style="font-family: 'Times New Roman', serif;">
+                        <h1 style="color: #0f172a; text-align: center;">Physics Examination: Ray Optics</h1>
+                        <p><strong>Student:</strong> ${student.name} (${student.number})</p>
+                        <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+                        <p><strong>Score:</strong> ${results.score} / ${questions.length}</p>
+                        <hr/>
+                        <h2>Performance Breakdown</h2>
+                        <table border="1" style="border-collapse: collapse; width: 100%;">
+                            <tr style="background-color: #f1f5f9;">
+                                <th style="padding: 8px;">Question Focus</th>
+                                <th style="padding: 8px;">Result</th>
+                                <th style="padding: 8px;">Teacher's Note</th>
+                            </tr>
+                            ${results.details.map(d => `
+                                <tr>
+                                    <td style="padding: 8px;">${d.text}</td>
+                                    <td style="padding: 8px; color: ${d.isCorrect ? 'green' : 'red'}; font-weight: bold;">${d.isCorrect ? 'Correct' : 'Incorrect'}</td>
+                                    <td style="padding: 8px;">${d.isCorrect ? 'Excellent understanding of ray tracing rules.' : d.feedback}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                        <br/>
+                        <h3>Areas for Improvement</h3>
+                        <ul>
+                            ${results.details.filter(d => !d.isCorrect).map(d => `<li>Review: ${d.feedback}</li>`).join('')}
+                            ${results.score === 5 ? '<li>None! Perfect score.</li>' : ''}
+                        </ul>
+                    </body></html>
+                `;
+                const blob = new Blob([content], { type: 'application/msword' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `${student.name}_Physics_Report.doc`;
+                link.click();
+            };
+
+            // --- Render ---
+
+            if (stage === 'login') {
+                return (
+                    <div className="flex items-center justify-center min-h-screen bg-midnight-900 p-6 relative overflow-hidden">
+                        {/* Background Elements */}
+                        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                            <div className="absolute top-10 left-10 w-64 h-64 bg-neon-blue rounded-full blur-3xl"></div>
+                            <div className="absolute bottom-10 right-10 w-96 h-96 bg-gold-500 rounded-full blur-3xl"></div>
+                        </div>
+                        
+                        <div className="glass-panel p-10 rounded-xl shadow-2xl max-w-md w-full border-t-4 border-gold-500 relative z-10">
+                            <div className="text-center mb-8">
+                                <div className="inline-block p-4 bg-midnight-800 rounded-full text-gold-400 mb-4 border border-gold-600 shadow-lg shadow-gold-500/20">
+                                    <IconAtom size={48} />
+                                </div>
+                                <h1 className="text-4xl font-serif font-bold text-white mb-2 glow-text">Physics Portal</h1>
+                                <p className="text-gray-400 font-serif">Unit: Ray Optics & Mirrors</p>
+                            </div>
+                            <form onSubmit={handleLogin} className="space-y-6">
+                                <div>
+                                    <label className="block text-sm font-bold text-gold-400 mb-1 uppercase tracking-widest">Student Name</label>
+                                    <input type="text" className="w-full bg-midnight-800 border border-gray-700 rounded p-3 text-white focus:outline-none focus:border-gold-500 font-serif" placeholder="Enter Full Name" value={student.name} onChange={e => setStudent({...student, name: e.target.value})} required />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-bold text-gold-400 mb-1 uppercase tracking-widest">Student Number</label>
+                                    <input type="text" className="w-full bg-midnight-800 border border-gray-700 rounded p-3 text-white focus:outline-none focus:border-gold-500 font-serif" placeholder="e.g. 901" value={student.number} onChange={e => setStudent({...student, number: e.target.value})} required />
+                                </div>
+                                <button type="submit" className="w-full bg-gradient-to-r from-gold-600 to-gold-400 text-midnight-900 font-bold py-4 rounded hover:from-gold-500 hover:to-gold-300 transition shadow-lg mt-4 font-serif text-lg tracking-widest uppercase">
+                                    Initialize Exam
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'exam') {
+                const q = questions[currentQIndex];
+                return (
+                    <div className="flex-1 flex flex-col bg-midnight-900 text-white">
+                        {/* Header */}
+                        <div className="bg-midnight-800 border-b border-gray-800 p-4 sticky top-0 z-50">
+                            <div className="max-w-6xl mx-auto flex justify-between items-center">
+                                <div>
+                                    <h2 className="font-serif font-bold text-lg text-gold-400">{student.name}</h2>
+                                    <p className="text-xs text-gray-500">Question {currentQIndex + 1} / {questions.length}</p>
+                                </div>
+                                <div className="flex gap-4">
+                                    <div className={`flex items-center gap-2 px-4 py-1 rounded border ${questionTime < 60 ? 'bg-red-900/50 border-red-500 animate-pulse' : 'bg-midnight-900 border-gold-600'}`}>
+                                        <span className="text-xs uppercase text-gray-400">Q-Time</span>
+                                        <span className="font-mono font-bold text-xl text-white">{formatTime(questionTime)}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-gray-400 border border-gray-800 px-3 rounded bg-midnight-900">
+                                        <IconClock size={16} />
+                                        <span className="font-mono">{formatTime(globalTime)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {/* Progress Bar */}
+                            <div className="w-full bg-gray-800 h-1 mt-4 rounded-full overflow-hidden">
+                                <div className="bg-gold-500 h-full transition-all duration-500" style={{ width: `${((currentQIndex + 1) / questions.length) * 100}%` }}></div>
+                            </div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 max-w-5xl mx-auto w-full p-6 grid md:grid-cols-2 gap-8 items-center">
+                            
+                            {/* Left: Question & Visual */}
+                            <div className="space-y-6">
+                                <div className="glass-panel p-6 rounded-lg border-l-4 border-gold-500">
+                                    <h3 className="text-2xl font-serif font-bold mb-4 leading-relaxed">{q.text}</h3>
+                                </div>
+                                {/* The Visual Component */}
+                                <div className="transform hover:scale-105 transition-transform duration-500">
+                                    {q.visual}
+                                </div>
+                            </div>
+
+                            {/* Right: Options */}
+                            <div className="space-y-4">
+                                <h4 className="text-gold-400 uppercase tracking-widest text-sm font-bold mb-2">Select the correct answer:</h4>
+                                {q.options.map((opt, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => handleAnswer(opt)}
+                                        className={`w-full text-left p-6 rounded-lg border transition-all duration-300 group
+                                            ${answers[q.id] === opt 
+                                                ? 'bg-gold-500 text-midnight-900 border-gold-400 shadow-lg shadow-gold-500/20' 
+                                                : 'bg-midnight-800 text-gray-300 border-gray-700 hover:border-gold-500 hover:bg-midnight-700'
+                                            }`}
+                                    >
+                                        <div className="flex items-center">
+                                            <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center mr-4 font-serif font-bold text-lg
+                                                ${answers[q.id] === opt ? 'border-midnight-900 bg-midnight-900 text-gold-500' : 'border-gray-500 text-gray-500 group-hover:border-gold-500 group-hover:text-gold-500'}
+                                            `}>
+                                                {String.fromCharCode(65 + i)}
+                                            </div>
+                                            <span className="text-lg font-serif">{opt}</span>
+                                        </div>
+                                    </button>
+                                ))}
+                                
+                                <button 
+                                    onClick={handleNext}
+                                    className="w-full mt-8 bg-neon-blue hover:bg-blue-500 text-white py-4 rounded font-bold uppercase tracking-widest shadow-lg transition-all"
+                                >
+                                    {currentQIndex === questions.length - 1 ? 'Submit Exam' : 'Next Question'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (stage === 'report') {
+                const results = calculateResults();
+                return (
+                    <div className="min-h-screen bg-midnight-900 flex items-center justify-center p-8">
+                        <div className="glass-panel p-10 max-w-4xl w-full rounded-xl border-t-8 border-gold-500">
+                            <div className="text-center mb-10 border-b border-gray-700 pb-8">
+                                <h1 className="text-4xl font-serif font-bold text-white mb-2">Examination Complete</h1>
+                                <p className="text-gray-400">Ray Optics Assessment</p>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 gap-8 mb-8">
+                                <div className="bg-midnight-800 p-6 rounded border border-gray-700 text-center">
+                                    <div className="text-sm uppercase tracking-widest text-gray-500 mb-2">Final Score</div>
+                                    <div className="text-6xl font-bold text-gold-400 mb-2">{results.score} <span className="text-2xl text-gray-600">/ {questions.length}</span></div>
+                                    <div className={`inline-block px-3 py-1 rounded text-sm font-bold ${results.score >= 4 ? 'bg-green-900 text-green-400' : 'bg-red-900 text-red-400'}`}>
+                                        {results.score >= 4 ? 'Mastery Achieved' : 'Review Required'}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2 max-h-48 overflow-y-auto pr-2">
+                                    {results.details.map((d, i) => (
+                                        <div key={i} className={`p-3 rounded border text-sm flex justify-between items-center ${d.isCorrect ? 'bg-green-900/20 border-green-900' : 'bg-red-900/20 border-red-900'}`}>
+                                            <span className="text-gray-300">Q{i+1}: {d.text.substring(0, 30)}...</span>
+                                            <span className={d.isCorrect ? 'text-green-400' : 'text-red-400'}>{d.isCorrect ? '✓' : '✗'}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            
+                            <div className="bg-midnight-800 p-4 rounded text-sm text-gray-400 italic mb-8 border-l-4 border-gold-600">
+                                <strong>Feedback:</strong> {results.score === 5 ? "Outstanding work! You have a solid grasp of ray diagrams and mirror properties." : "Focus on reviewing the rules of reflection for Concave mirrors."}
+                            </div>
+
+                            <button 
+                                onClick={() => downloadDoc(results)}
+                                className="w-full bg-gold-600 text-midnight-900 py-4 rounded font-bold font-serif tracking-widest hover:bg-gold-500 shadow-lg flex items-center justify-center gap-3 transition-all"
+                            >
+                                <IconDownload size={24} /> Download Official Report (.doc)
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ExamPortal />);
+    </script>
+</body>
+</html>
